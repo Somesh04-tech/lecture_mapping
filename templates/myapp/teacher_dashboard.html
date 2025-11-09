@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<div class="card"><h2>Teacher Dashboard</h2>
+  {% if alerts %}<p><strong>Alerts:</strong></p>
+    <ul>{% for a in alerts %}<li>{{ a }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No alerts.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>Your Subjects</h3>
+  <table>
+    <tr><th>Subject</th><th>Class</th><th>Progress</th><th>Lectures</th><th></th></tr>
+    {% for s in subjects %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td>{{ s.class_name }}</td>
+      <td style="width:40%">
+        <div class="bar"><span style="width:{{ s.progress_percent }}%"></span></div>
+        <small class="muted">{{ s.progress_percent }}%</small>
+      </td>
+      <td>{{ s.conducted_lectures }}/{{ s.planned_lectures }}</td>
+      <td><a class="btn btn-outline" href="{% url 'subject_detail' s.id %}">Open</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

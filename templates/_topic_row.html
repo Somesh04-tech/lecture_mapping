@@ -1,0 +1,17 @@
+<tr id="topic-{{ t.id }}">
+  <td style="width:70%">{{ t.title }}</td>
+  <td>
+    {% if t.status and t.status.completed %}
+      <span class="tag" style="background:var(--ok)">Done</span>
+    {% else %}
+      <span class="tag" style="background:var(--bad)">Pending</span>
+    {% endif %}
+  </td>
+  {% if is_teacher %}
+  <td class="no-print">
+    <form hx-post="{% url 'toggle_topic' t.id %}" hx-target="#topic-{{ t.id }}" hx-swap="outerHTML">
+      <button class="btn btn-outline" type="submit">Toggle</button>
+    </form>
+  </td>
+  {% endif %}
+</tr>

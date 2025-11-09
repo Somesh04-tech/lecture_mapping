@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="card"><h2>Student Dashboard</h2>
+  <p class="muted">View progress for your subjects.</p>
+</div>
+
+<div class="card">
+  <table>
+    <tr><th>Subject</th><th>Progress</th><th></th></tr>
+    {% for s in subjects %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td style="width:60%">
+        <!-- poll progress every 3s -->
+        <div hx-get="{% url 'progress_partial' s.id %}" hx-trigger="every 3s" hx-swap="outerHTML">
+          {% include "myapp/_progress_bar.html" with subject=s %}
+        </div>
+      </td>
+      <td><a class="btn btn-outline" href="{% url 'subject_detail' s.id %}">Open</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

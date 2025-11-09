@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ subject.name }}</h2>
+  <p class="muted">{{ subject.class_name }}</p>
+
+  <div id="progress-wrap" class="no-print" hx-get="{% url 'progress_partial' subject.id %}" hx-trigger="every 2s" hx-swap="outerHTML">
+    {% include "myapp/_progress_bar.html" with subject=subject %}
+  </div>
+
+  <h3>Chapters & Topics</h3>
+  {% for ch in chapters %}
+    <div class="card">
+      <h4>{{ ch.order }}. {{ ch.title }}</h4>
+      <table>
+        <tr><th>Topic</th><th>Status</th>{% if is_teacher %}<th class="no-print">Action</th>{% endif %}</tr>
+        {% for t in ch.topics.all %}
+          {% include "myapp/_topic_row.html" %}
+        {% empty %}
+          <tr><td colspan="3" class="muted">No topics.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% endfor %}
+
+  <h3>Attendance / Sessions</h3>
+  <form class="no-print" method="post" action="{% url 'add_session' subject.id %}" style="display:flex;gap:8px;align-items:center">
+    {% csrf_token %}
+    <input type="number" name="attendees" placeholder="Attendees" min="0" style="padding:8px;border:1px solid #ddd;border-radius:8px">
+    <input type="text" name="notes" placeholder="Notes (optional)" style="padding:8px;border:1px solid #ddd;border-radius:8px">
+    <button class="btn" type="submit">Add Session</button>
+    <a class="btn btn-outline" href="{% url 'subject_report' subject.id %}">Download PDF</a>
+  </form>
+
+  <table style="margin-top:10px">
+    <tr><th>Date</th><th>Attendees</th><th>Notes</th></tr>
+    {% for s in sessions %}
+      <tr><td>{{ s.date }}</td><td>{{ s.attendees }}</td><td>{{ s.notes }}</td></tr>
+    {% empty %}
+      <tr><td colspan="3" class="muted">No sessions yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card no-print">
+  <h3>Progress Chart</h3>
+  <canvas id="pchart" width="600" height="200"></canvas>
+</div>
+<script>
+  (function(){
+    const el = document.getElementById('pchart');
+    if(!el) return;
+    new Chart(el.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Progress %','Lectures Done','Lectures Left'],
+        datasets: [{label: '{{ subject.name }}',
+          data: [{{ subject.progress_percent }}, {{ subject.conducted_lectures }}, {{ subject.remaining_lectures }}]}]
+      },
+      options: {responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}
+    });
+  })();
+</script>
+{% endblock %}
